@@ -1,12 +1,9 @@
 package starter.stepdefinitions;
-import io.cucumber.java.PendingException;
-import io.cucumber.java.af.En;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.actions.Click;
-import net.serenitybdd.screenplay.actions.Enter;
 import starter.UilityFunctions.WaitSeconds;
 import starter.fill.SwagLabsPath;
 import starter.navigation.NavigateToActions;
@@ -27,7 +24,7 @@ public class SwagLabsStepDefinitions {
     @Then("{actor} enters username {string}")
     public void userEntersUsernameUsername(Actor actor, String userName) {
         actor.attemptsTo(
-                Enter.keyValues(userName).into(SwagLabsPath.ENTER_USER_NAME),
+                SwagLabsActions.enterUserName(userName),
                 WaitSeconds.Now()
         );
     }
@@ -35,7 +32,7 @@ public class SwagLabsStepDefinitions {
     @And("{actor} enters password {string}")
     public void userEntersPasswordPassword(Actor actor, String userPassword) {
         actor.attemptsTo(
-                Enter.keyValues(userPassword).into(SwagLabsPath.ENTER_USER_PASSWORD),
+                SwagLabsActions.enterUserPassword(userPassword),
                 WaitSeconds.Now()
         );
     }

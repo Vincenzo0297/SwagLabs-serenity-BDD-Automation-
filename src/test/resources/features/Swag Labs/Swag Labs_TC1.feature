@@ -31,3 +31,4 @@ Feature: SwagLabs_TC_1
     # to execute the bdd script
 
     # Miss out requirement
+    # Add the remember
