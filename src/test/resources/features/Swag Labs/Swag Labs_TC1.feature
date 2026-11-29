@@ -16,7 +16,9 @@ Feature: SwagLabs_TC_1
       | Ryan           |
       | 12345          |
     And User click on the continue button
+    Then User validate overview information
     And User click on the finish button
+    Then User validate complete order
     And User click on the back home button
     And User click on the menu button
     And User click on the logout button

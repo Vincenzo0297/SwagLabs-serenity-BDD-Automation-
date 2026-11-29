@@ -21,7 +21,7 @@ public class SwagLabsActions {
                             .withTitle("remember the user name")
                             .andContents(actor.recall("userName"));
 
-                });
+        });
     }
 
     public static Performable enterUserPassword(String userPassword) {
@@ -35,7 +35,7 @@ public class SwagLabsActions {
                             .withTitle("remember the user password")
                             .andContents(actor.recall("userPassword"));
 
-                });
+        });
     }
 
     public static Performable selectProductCategory(String productCategory) {
@@ -44,7 +44,7 @@ public class SwagLabsActions {
                     actor.attemptsTo(
                             Click.on(SwagLabsPath.SELECT_PRODUCT_CATEGORY.of(productCategory))
                     );
-                });
+        });
     }
 
     public static Performable enterPersonalFirstName(String personalFirstName) {
@@ -57,7 +57,7 @@ public class SwagLabsActions {
                     Serenity.recordReportData()
                             .withTitle("remember the personal first name")
                             .andContents(actor.recall("personalFirstName"));
-                });
+        });
     }
 
     public static Performable enterPersoanLastName(String personalLastName) {
@@ -70,7 +70,7 @@ public class SwagLabsActions {
                     Serenity.recordReportData()
                             .withTitle("remember the personal last name")
                             .andContents(actor.recall("personalLastName"));
-                });
+        });
     }
 
     public static Performable enterPersonalZipCode(String personalZipCode) {
@@ -83,7 +83,7 @@ public class SwagLabsActions {
                     Serenity.recordReportData()
                             .withTitle("remember the personal zip code")
                             .andContents(actor.recall("personalZipCode"));
-                });
+        });
     }
 
     public static Performable selecttheProduct(String selectProduct) {
@@ -92,7 +92,7 @@ public class SwagLabsActions {
                     actor.attemptsTo(
                             Click.on(SwagLabsPath.SELECT_PRODUCT.of(selectProduct))
                     );
-                });
+        });
     }
 
     public static Performable validatetheProductPrice() {
@@ -106,7 +106,69 @@ public class SwagLabsActions {
                     Serenity.recordReportData()
                             .withTitle("Product Price: " + validateProductPrice)
                             .andContents(validateProductPrice);
-                });
+        });
+    }
+
+    public static Performable validatePaymentInformation() {
+        return Task.where("{0} validate payment information",
+                actor -> {
+                    actor.attemptsTo(
+                            Ensure.that(SwagLabsPath.VALIDATE_PAYMENT_INFORMATION).isDisplayed()
+                    );
+                    String validatePaymentInformation = Text.of(SwagLabsPath.VALIDATE_PAYMENT_INFORMATION).answeredBy(actor);
+                    actor.remember("payment information", validatePaymentInformation);
+                    Serenity.recordReportData()
+                            .withTitle("Payment Information: " + validatePaymentInformation)
+                            .andContents(validatePaymentInformation);
+        });
+    }
+
+    public static Performable validateShippingInformation() {
+        return Task.where("{0} validate shipping information",
+                actor -> {
+                    actor.attemptsTo(
+                            Ensure.that(SwagLabsPath.VALIDATE_SHIPPING_INFORMATION).isDisplayed()
+                    );
+                    String validateShippingInformation = Text.of(SwagLabsPath.VALIDATE_SHIPPING_INFORMATION).answeredBy(actor);
+                    actor.remember("shipping information", validateShippingInformation);
+                    Serenity.recordReportData()
+                            .withTitle("Shipping Information: " + validateShippingInformation)
+                            .andContents(validateShippingInformation);
+        });
+    }
+
+    public static Performable validateTotalPrice() {
+        return Task.where("{0} validate total price",
+                actor -> {
+                    String[] priceTypes = {"subtotal", "tax", "total"};
+                    StringBuilder priceDetails = new StringBuilder();
+                    for (String priceType : priceTypes) {
+                        actor.attemptsTo(
+                                Ensure.that(SwagLabsPath.VALIDATE_TOTAL_PRICE.of(priceType)).isDisplayed()
+                        );
+                        String price = Text.of(SwagLabsPath.VALIDATE_TOTAL_PRICE.of(priceType)).answeredBy(actor);
+                        actor.remember(priceType, price);
+                        priceDetails.append(price).append("\n");
+                    }
+                    actor.remember("priceDetails", priceDetails.toString());
+                    Serenity.recordReportData()
+                            .withTitle("Price Total")
+                            .andContents(priceDetails.toString());
+        });
+    }
+
+    public static Performable validateCompletedOrder() {
+        return Task.where("{0} validate complete order",
+                actor -> {
+                    actor.attemptsTo(
+                            Ensure.that(SwagLabsPath.VALIDATE_COMPLETE_ORDER).isDisplayed()
+                    );
+                    String validateCompleteOrder = Text.of(SwagLabsPath.VALIDATE_COMPLETE_ORDER).answeredBy(actor);
+                    actor.remember("complete order", validateCompleteOrder.toString());
+                    Serenity.recordReportData()
+                            .withTitle("Validate Complete Order: ")
+                            .andContents(validateCompleteOrder.toString());
+        });
     }
 }
 

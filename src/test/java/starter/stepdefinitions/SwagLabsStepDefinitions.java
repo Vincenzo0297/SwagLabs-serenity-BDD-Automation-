@@ -136,4 +136,24 @@ public class SwagLabsStepDefinitions {
                 WaitSeconds.Now()
         );
     }
+
+    @Then("{actor} validate overview information")
+    public void userValidateOverviewInformation(Actor actor) {
+        actor.attemptsTo(
+                SwagLabsActions.validatePaymentInformation(),
+                WaitSeconds.Now(),
+                SwagLabsActions.validateShippingInformation(),
+                WaitSeconds.Now(),
+                SwagLabsActions.validateTotalPrice(),
+                WaitSeconds.Now()
+        );
+    }
+
+    @Then("{actor} validate complete order")
+    public void userValidateCompleteOrder(Actor actor) {
+        actor.attemptsTo(
+                SwagLabsActions.validateCompletedOrder(),
+                WaitSeconds.Now()
+        );
+    }
 }
