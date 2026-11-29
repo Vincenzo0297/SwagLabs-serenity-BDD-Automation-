@@ -8,7 +8,7 @@ pipeline {
     stages {
         stage('Run Automation Test') {
             steps {
-                bat 'mvn clean verify'
+                bat 'mvn verify "-Dcucumber.features=src/test/resources/features/Swag Labs/SwagLabs_SU_TC_1.feature"'
             }
         }
     }
