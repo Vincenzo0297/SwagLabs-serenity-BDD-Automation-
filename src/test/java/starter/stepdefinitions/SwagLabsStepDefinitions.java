@@ -129,7 +129,6 @@ public class SwagLabsStepDefinitions {
         );
     }
 
-
     @And("{actor} validate the price")
     public void userValidateThePrice(Actor actor) {
         actor.attemptsTo(

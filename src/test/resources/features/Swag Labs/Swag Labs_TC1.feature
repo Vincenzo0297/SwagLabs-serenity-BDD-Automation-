@@ -25,10 +25,6 @@ Feature: SwagLabs_TC_1
       | Username         | Password     | Category              |
       | standard_user    | secret_sauce | Name (Z to A)         |
 
-
     # run in terminal
     # mvn clean verify
     # to execute the bdd script
-
-    # Miss out requirement
-    # Add the remember

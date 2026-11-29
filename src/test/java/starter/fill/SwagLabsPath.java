@@ -1,13 +1,7 @@
 package starter.fill;
-
-import com.vladsch.flexmark.util.sequence.BasedOptionsSequence;
 import net.serenitybdd.screenplay.targets.Target;
 
 public class SwagLabsPath {
-
-    public static Target VALIDATE_PRODUCT_PRICE =
-            Target.the("validate product price")
-                    .locatedBy("//div[@class='item_pricebar']/div[@class='inventory_item_price']");
 
     public static Target ENTER_USER_NAME = Target.the("enter user name")
             .locatedBy("//*[@id=\"user-name\"]");
@@ -39,4 +33,7 @@ public class SwagLabsPath {
             .locatedBy("//*[@id=\"react-burger-menu-btn\"]");
     public static Target CLICK_LOG_OUT_BUTTON = Target.the("click on the logout button")
             .locatedBy("//*[@id=\"logout_sidebar_link\"]");
+
+    public static Target VALIDATE_PRODUCT_PRICE = Target.the("validate product price")
+            .locatedBy("//div[@class='item_pricebar']/div[@class='inventory_item_price']");
 }
