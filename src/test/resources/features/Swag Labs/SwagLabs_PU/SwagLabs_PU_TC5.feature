@@ -1,6 +1,6 @@
-Feature: SwagLabs_TC_1
+Feature: SwagLabs_PU_TC_5
 
-  Scenario Outline: SwagLabs_TC_1
+  Scenario Outline: SwagLabs_PU_TC_5
     Given User navigates to the home page
     Then User enters username '<Username>'
     And User enters password '<Password>'
@@ -25,7 +25,7 @@ Feature: SwagLabs_TC_1
 
     Examples:
       | Username         | Password     | Category              |
-      | standard_user    | secret_sauce | Name (Z to A)         |
+      | problem_user     | secret_sauce | Name (Z to A)         |
 
     # run in terminal
     # mvn clean verify
