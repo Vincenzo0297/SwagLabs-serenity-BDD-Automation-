@@ -6,14 +6,25 @@ pipeline {
     }
 
     stages {
-        stage('Run Automation Test') {
+        stage('Build') {
             steps {
-                bat 'mvn verify "-Dcucumber.features=src/test/resources/features/Swag Labs/SwagLabs_SU_TC_1.feature"'
+                bat 'mvn compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn verify "-Dcucumber.features=src/test/resources/features/Swag Labs/SwagLabs_SU/SwagLabs_SU_TC1.feature"'
             }
         }
     }
 
     post {
+        always {
+            archiveArtifacts artifacts: 'target/site/serenity/**',
+                    allowEmptyArchive: true
+        }
+
         success {
             echo 'Automation Test Passed'
         }

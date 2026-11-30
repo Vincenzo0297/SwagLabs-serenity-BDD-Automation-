@@ -30,3 +30,4 @@ Feature: SwagLabs_PU_TC_1
     # run in terminal
     # mvn clean verify
     # to execute the bdd script
+    # verify "-Dcucumber.features=src/test/resources/features/Swag Labs/SwagLabs_PU/SwagLabs_PU_TC2.feature"
