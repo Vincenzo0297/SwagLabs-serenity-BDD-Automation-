@@ -1,6 +1,6 @@
-Feature: SwagLabs_PU_TC_5
+Feature: SwagLabs_PGU_TC_4
 
-  Scenario Outline: SwagLabs_PU_TC_5
+  Scenario Outline: SwagLabs_PGU_TC_4
     Given User navigates to the home page
     Then User enters username '<Username>'
     And User enters password '<Password>'
@@ -24,8 +24,8 @@ Feature: SwagLabs_PU_TC_5
     And User click on the logout button
 
     Examples:
-      | Username         | Password     | Category              |
-      | problem_user     | secret_sauce | Name (Z to A)         |
+      | Username                    | Password     | Category              |
+      | performance_glitch_user     | secret_sauce | Name (Z to A)         |
 
     # run in terminal
     # mvn clean verify
