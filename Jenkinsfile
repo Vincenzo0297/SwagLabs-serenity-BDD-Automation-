@@ -33,7 +33,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'mvn verify "-Dcucumber.features=src/test/resources/features/Swag Labs/SwagLabs_SU/SwagLabs_SU_TC1.feature"'
+                bat 'mvn verify'
             }
         }
     }
