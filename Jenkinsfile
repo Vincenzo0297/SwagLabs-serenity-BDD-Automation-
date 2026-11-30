@@ -5,7 +5,26 @@ pipeline {
         maven 'MyMavenInstallation'
     }
 
+    environment {
+        BASE_URL = 'https://www.saucedemo.com/'
+    }
+
     stages {
+
+        stage('System Health Check') {
+            steps {
+                echo 'Starting System Health Check'
+
+                bat 'java -version'
+
+                bat 'mvn -version'
+
+                bat 'curl.exe --fail --silent --show-error --max-time 30 --output NUL "%BASE_URL%"'
+
+                echo 'System Health Check Passed'
+            }
+        }
+
         stage('Build') {
             steps {
                 bat 'mvn compile'
@@ -20,6 +39,7 @@ pipeline {
     }
 
     post {
+
         always {
             archiveArtifacts artifacts: 'target/site/serenity/**',
                     allowEmptyArchive: true
@@ -30,7 +50,7 @@ pipeline {
         }
 
         failure {
-            echo 'Automation Test Failed'
+            echo 'Pipeline Failed - Check Console Output'
         }
     }
 }
