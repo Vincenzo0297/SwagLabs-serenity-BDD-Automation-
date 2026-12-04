@@ -43,7 +43,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'mvn verify'
+                bat 'mvn verify -Dheadless.mode=true'
             }
         }
 
