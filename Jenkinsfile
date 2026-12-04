@@ -43,7 +43,11 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'mvn verify -Dheadless.mode=true'
+                bat 'whoami'
+
+                bat 'echo %USERPROFILE%'
+
+                bat 'mvn verify -Dheadless.mode=true "-Dwebdriver.chrome.binary=C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"'
             }
         }
 
