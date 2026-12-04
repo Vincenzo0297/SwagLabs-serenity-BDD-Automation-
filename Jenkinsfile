@@ -7,6 +7,8 @@ pipeline {
 
     environment {
         BASE_URL = 'https://www.saucedemo.com/'
+        DOCKER_IMAGE = 'swaglabs-automation:1.0'
+        CONTAINER_NAME = 'swaglabs-automation-container'
     }
 
     stages {
@@ -18,6 +20,10 @@ pipeline {
                 bat 'java -version'
 
                 bat 'mvn -version'
+
+                bat 'docker --version'
+
+                bat 'docker info'
 
                 bat 'curl.exe --fail --silent --show-error --max-time 30 --output NUL "%BASE_URL%"'
 
@@ -36,17 +42,37 @@ pipeline {
                 bat 'mvn verify'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building Docker Image'
+
+                bat 'docker build -t %DOCKER_IMAGE% .'
+
+                bat 'docker images'
+            }
+        }
+
+        stage('Deploy to Docker') {
+            steps {
+                echo 'Deploying to Docker'
+
+                bat 'docker run --rm --name %CONTAINER_NAME% %DOCKER_IMAGE% mvn -version'
+
+                echo 'Docker Container Verification Passed'
+            }
+        }
     }
 
     post {
 
         always {
             archiveArtifacts artifacts: 'target/site/serenity/**',
-                    allowEmptyArchive: true
+                             allowEmptyArchive: true
         }
 
         success {
-            echo 'Automation Test Passed'
+            echo 'Pipeline Completed Successfully'
         }
 
         failure {
