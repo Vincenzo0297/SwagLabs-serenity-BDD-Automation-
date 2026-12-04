@@ -9,6 +9,8 @@ pipeline {
         BASE_URL = 'https://www.saucedemo.com/'
         DOCKER_IMAGE = 'swaglabs-automation:1.0'
         CONTAINER_NAME = 'swaglabs-automation-container'
+
+        PATH = "C:\\Users\\vince\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
@@ -20,6 +22,8 @@ pipeline {
                 bat 'java -version'
 
                 bat 'mvn -version'
+
+                bat 'where docker'
 
                 bat 'docker --version'
 
@@ -68,7 +72,7 @@ pipeline {
 
         always {
             archiveArtifacts artifacts: 'target/site/serenity/**',
-                             allowEmptyArchive: true
+                    allowEmptyArchive: true
         }
 
         success {
