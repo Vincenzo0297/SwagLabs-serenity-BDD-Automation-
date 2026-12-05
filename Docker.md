@@ -1,6 +1,6 @@
 # Swag Labs Automation — Docker Execution Guide
 
-Run the Serenity BDD, Cucumber, Java and Maven automation framework inside Docker, using a separate Selenium Chrome container. Docker Compose and Jenkins are not required for this local workflow.
+Run the Serenity BDD, Cucumber, Java and Maven automation framework inside Docker, using a separate Selenium Chrome container. Docker Compose is not required. This guide covers both manual local execution and automated execution triggered by Jenkins.
 
 ## Prerequisites
 
@@ -220,6 +220,95 @@ docker stop selenium-chrome
 
 Skip rebuilding if the image already contains the desired source code and configuration. Do not remove the automation container until any required reports have been copied.
 
+## Jenkins — Automated Docker execution
+
+### 1. Prepare Docker
+
+Start Docker Desktop and ensure Selenium is running and ready:
+
+```powershell
+docker start selenium-chrome
+docker network inspect swaglabs-network
+(Invoke-RestMethod http://localhost:4444/status).value.ready
+```
+
+### 2. Update the Jenkinsfile deployment stage
+
+Replace the previous Maven version verification stage with the following. The existing environment variables `CONTAINER_NAME` and `DOCKER_IMAGE` refer to `swaglabs-automation-container` and `swaglabs-automation:1.0` respectively.
+
+```groovy
+stage('Deploy to Docker') {
+    steps {
+        echo 'Deploying Automation Framework to Docker'
+
+        bat 'docker run --network swaglabs-network --name %CONTAINER_NAME%-%BUILD_NUMBER% %DOCKER_IMAGE% mvn clean verify -Denvironment=docker'
+
+        echo 'Docker Automation Execution Completed'
+    }
+}
+```
+
+The build number gives each Jenkins run a unique container name. Unlike `mvn -version`, this command executes the automation tests. Unlike `--rm`, it retains the completed container for inspection and report retrieval.
+
+### 3. Push and run Jenkins
+
+```powershell
+git add Jenkinsfile
+git commit -m "Enable automated Docker test execution"
+git push origin main
+```
+
+Open http://localhost:8080, select **SwagLab Pipeline**, and click **Build Now**. Jenkins builds the image and automatically creates and starts the automation container. Do not manually start another automation container while Jenkins is running.
+
+### 4. Monitor and retrieve reports
+
+Open Docker Desktop → Containers → the automation container for the current build → Logs. A completed container normally shows Exited. Check the actual test results and exit code.
+
+For example, for Jenkins build 12 (replace 12 with your actual build number):
+
+```powershell
+$container = 'swaglabs-automation-container-12'
+docker ps -a
+docker logs $container
+docker inspect $container --format '{{.State.ExitCode}} {{.State.OOMKilled}}'
+New-Item -ItemType Directory -Force .\docker-reports-12 | Out-Null
+docker cp "${container}:/app/target/site/serenity/." ./docker-reports-12/
+Start-Process ".\docker-reports-12\index.html"
+```
+
+After saving the reports, optionally remove the completed container:
+
+```powershell
+docker rm $container
+```
+
+Automated report extraction and cleanup in Jenkins are still pending. The existing Jenkins archive stage may contain Windows test reports rather than the Docker test reports. If the existing Windows Test stage is retained, the suite runs twice.
+
+### 5. Resolve an existing container name conflict
+
+```powershell
+docker ps -a
+docker rename swaglabs-automation-container swaglabs-automation-old
+```
+
+Only rename if the original name exists and the destination name is unused. The build-number suffix prevents the original fixed-name conflict. Preserve any required reports before removing old containers.
+
+### Jenkins workflow diagram
+
+```mermaid
+flowchart TD
+    A[Start Docker Desktop and Selenium] --> B[Click Build Now in Jenkins]
+    B --> C[Checkout GitHub code]
+    C --> D[System Health Check]
+    D --> E[Build and Windows Test]
+    E --> F[Build Docker Image]
+    F --> G[Deploy and automatically start automation container]
+    G --> H[Execute tests using Selenium container]
+    H --> I[Container exits with test result]
+    I --> J[Inspect logs and retrieve Docker reports]
+    J --> K[Optional container cleanup]
+```
+
 ## Architecture
 
 ```mermaid
@@ -257,6 +346,7 @@ flowchart TD
 | `docker logs` | View logs |
 | `docker inspect` | Inspect container details |
 | `docker cp` | Copy files between container and host |
+| `docker rename` | Rename an existing container |
 | `docker rm` | Remove container |
 | `docker rmi` | Remove image |
 
@@ -273,4 +363,4 @@ flowchart TD
 
 ## Implementation status
 
-Jenkins and Selenium browser execution in Docker were previously verified. Full automation execution inside Docker is still to be verified. Integrate these commands into Jenkins only after the local workflow succeeds. For reproducible future builds, consider pinning the Selenium image to a tested version rather than `latest`.
+Jenkins and Selenium browser execution in Docker were previously verified. The Jenkins deployment command has now been updated to automatically execute the automation container, as confirmed by the user. Verify the test summary and exit code for each run; automated Docker report extraction and cleanup remain pending. For reproducible future builds, consider pinning the Selenium image to a tested version rather than `latest`.
