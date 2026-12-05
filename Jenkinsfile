@@ -49,9 +49,9 @@ pipeline {
 
         stage('Deploy to Docker') {
             steps {
-                echo 'Deploying to Docker'
-                bat 'docker run --rm --name %CONTAINER_NAME%-%BUILD_NUMBER% %DOCKER_IMAGE% mvn -version'
-                echo 'Docker Container Verification Passed'
+                echo 'Deploying Automation Framework to Docker'
+                bat 'docker run --network swaglabs-network --name %CONTAINER_NAME%-%BUILD_NUMBER% %DOCKER_IMAGE% mvn clean verify -Denvironment=docker'
+                echo 'Docker Automation Execution Completed'
             }
         }
     }
