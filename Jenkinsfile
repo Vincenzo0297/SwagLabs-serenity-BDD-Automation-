@@ -46,29 +46,33 @@ pipeline {
                 bat 'docker images'
             }
         }
-
         stage('Deploy to Docker') {
             steps {
                 echo 'Deploying Automation Framework to Docker'
+
                 bat 'docker run --network swaglabs-network --name %CONTAINER_NAME%-%BUILD_NUMBER% %DOCKER_IMAGE% mvn clean verify -Denvironment=docker'
-                echo 'Docker Automation Execution Completed'
             }
-        }
-    }
+            post {
+                always {
+                    script {
+                        echo 'Extracting Serenity Reports'
+                        bat 'if not exist target\\site\\serenity mkdir target\\site\\serenity'
 
-    post {
+                        def reportStatus = bat(
+                                returnStatus: true,
+                                script: 'docker cp %CONTAINER_NAME%-%BUILD_NUMBER%:/app/target/site/serenity/. target/site/serenity'
+                        )
 
-        always {
-            archiveArtifacts artifacts: 'target/site/serenity/**',
-                    allowEmptyArchive: true
-        }
+                        if (reportStatus != 0) {
+                            error('Failed to extract Serenity reports. Container retained for investigation.')
+                        }
 
-        success {
-            echo 'Pipeline Completed Successfully'
-        }
-
-        failure {
-            echo 'Pipeline Failed - Check Console Output'
+                        echo 'Serenity Reports Extracted'
+                        echo 'Cleaning Up Automation Container'
+                        bat 'docker rm %CONTAINER_NAME%-%BUILD_NUMBER%'
+                    }
+                }
+            }
         }
     }
 }
