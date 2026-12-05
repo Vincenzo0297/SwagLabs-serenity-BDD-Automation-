@@ -10,4 +10,4 @@ COPY src ./src
 
 COPY serenity.properties .
 
-CMD ["mvn", "clean", "verify"]
+CMD ["mvn", "clean", "verify", "-Denvironment=docker"]
