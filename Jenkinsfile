@@ -49,7 +49,9 @@ pipeline {
 
         stage('Deploy to Docker') {
             steps {
-                bat 'docker run --rm --name %CONTAINER_NAME% %DOCKER_IMAGE% mvn -version'
+                echo 'Deploying to Docker'
+                bat 'docker run --rm --name %CONTAINER_NAME%-%BUILD_NUMBER% %DOCKER_IMAGE% mvn -version'
+                echo 'Docker Container Verification Passed'
             }
         }
     }
