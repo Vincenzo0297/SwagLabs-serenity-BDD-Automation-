@@ -9,7 +9,6 @@ pipeline {
         BASE_URL = 'https://www.saucedemo.com/'
         DOCKER_IMAGE = 'swaglabs-automation:1.0'
         CONTAINER_NAME = 'swaglabs-automation-container'
-
         PATH = "C:\\Users\\vince\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
@@ -18,19 +17,12 @@ pipeline {
         stage('System Health Check') {
             steps {
                 echo 'Starting System Health Check'
-
                 bat 'java -version'
-
                 bat 'mvn -version'
-
                 bat 'where docker'
-
                 bat 'docker --version'
-
                 bat 'docker info'
-
                 bat 'curl.exe --fail --silent --show-error --max-time 30 --output NUL "%BASE_URL%"'
-
                 echo 'System Health Check Passed'
             }
         }
@@ -50,9 +42,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker Image'
-
                 bat 'docker build -t %DOCKER_IMAGE% .'
-
                 bat 'docker images'
             }
         }
