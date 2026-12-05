@@ -115,6 +115,60 @@ Start-Process ".\docker-reports\index.html"
 
 This requires the report to have been generated successfully. Use a fresh report directory for each run if you want to avoid mixing old and new reports.
 
+## Using Docker Desktop — Run and monitor automation
+
+### 1. Open the Containers tab
+
+After creating the automation container using Step 10, open Docker Desktop → **Containers** (not Images). Turn off **Only show running containers** to see completed containers too.
+
+| Container | During execution | After execution |
+|---|---|---|
+| `selenium-chrome` | Running | Running until stopped manually |
+| `swaglabs-automation-container` | Running | Exited |
+
+An exited automation container is normal for a test runner; it does not by itself indicate success or failure. If it is missing, check `docker ps -a` and whether it was created using `--rm`.
+
+### 2. Monitor automation logs
+
+Click `swaglabs-automation-container` → **Logs**. Review Maven output, Cucumber scenarios and test results. Look for `BUILD SUCCESS`, verify that tests actually ran and check the exit code using Step 11.
+
+### 3. Watch Chrome inside Docker
+
+Open the [Selenium Grid dashboard](http://localhost:4444/ui) while tests are running. Select **Sessions** and an active session. If live viewing is available, use it to watch browser actions. Chrome runs inside Docker rather than opening on the Windows desktop.
+
+### 4. Retrieve the Serenity report
+
+Keep the completed automation container until reports have been copied. From the project terminal:
+
+```powershell
+New-Item -ItemType Directory -Force .\docker-reports | Out-Null
+docker cp swaglabs-automation-container:/app/target/site/serenity/. ./docker-reports/
+Start-Process ".\docker-reports\index.html"
+```
+
+The report must have been generated successfully. Save reports separately for each run if needed.
+
+### 5. Run again directly from Docker Desktop
+
+If both containers were retained and configured correctly:
+
+1. Click Start (▶) beside `selenium-chrome`.
+2. Wait for Selenium readiness (`http://localhost:4444/status`, `value.ready` is true).
+3. Click Start (▶) beside `swaglabs-automation-container`.
+4. Monitor Logs and check test results.
+5. Copy the Serenity report before removing the container or starting another run.
+6. Stop Selenium when finished, if desired.
+
+Alternatively, restart the existing automation container and attach to its output:
+
+```powershell
+docker start -a swaglabs-automation-container
+```
+
+Do not perform Step 13 cleanup if you want to reuse the same container through Docker Desktop. If code or configuration changes, rebuild the image and recreate the automation container after saving its reports; restarting an old container does not pick up a newly built image.
+
+No Jenkins, IntelliJ or Docker Compose is required to start the existing containers through Docker Desktop. A terminal is still useful for report extraction and troubleshooting.
+
 ## Phase 3 — Cleanup
 
 ### 13. Remove the completed automation container
